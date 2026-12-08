@@ -79,7 +79,12 @@
     {
       "id": "averaging",
       "path": "siltspan_extractor/averaging.py",
-      "responsibility": "惰性累加结构化训练期间的权重总量"
+      "responsibility": "惰性累加结构化训练期间的权重总量，支持快照与恢复"
+    },
+    {
+      "id": "checkpoint",
+      "path": "siltspan_extractor/checkpoint.py",
+      "responsibility": "持久化并校验可续跑训练的语料指纹、随机数状态和权重检查点"
     },
     {
       "id": "emission_update",
@@ -99,7 +104,7 @@
     {
       "id": "trainer",
       "path": "siltspan_extractor/trainer.py",
-      "responsibility": "在可复现样本随机顺序上训练平均结构化感知机"
+      "responsibility": "在可复现样本随机顺序上训练平均结构化感知机，支持跨进程保存与续跑"
     },
     {
       "id": "decoding_spans",
@@ -239,6 +244,27 @@
       "success": "给出完整深度分段及可以回指原文的岩性来源",
       "failure": "同井同记录版本重复或现行范围越界时拒绝，未知材料进入待复核",
       "verification": "验证五种区间状态、修订生效和原文字段的一致性"
+    },
+    {
+      "id": "checkpoint",
+      "name": "训练进度保存与跨进程续跑",
+      "entry": "python3 -m examples.demo checkpoint",
+      "module_ids": [
+        "trainer",
+        "checkpoint",
+        "averaging",
+        "model_io",
+        "inference"
+      ],
+      "steps": [
+        "启动可续跑训练并逐条确认记录",
+        "原子写入含语料指纹和随机数状态的检查点",
+        "在新进程校验语料与配置后从已确认边界恢复",
+        "完成训练并比对权重与留验预测"
+      ],
+      "success": "已确认顺序为不间断对照前缀，当前与平均权重逐键一致，留验类别与原文跨度完全相同",
+      "failure": "语料或配置不匹配时抛出 TrainingMismatch 并保留原进度，旧推断模型抛出 ProgressUnavailable 拒绝恢复",
+      "verification": "tests/resume_acceptance.py 覆盖轮中轮间中断、无变化记录串、批大小变化、边界回滚、二次中断和拒绝路径"
     }
   ],
   "complexity": {

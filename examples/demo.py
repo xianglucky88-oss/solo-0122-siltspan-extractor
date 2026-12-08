@@ -1,6 +1,9 @@
 import json
+import os
 import sys
-from siltspan_extractor import Record, Span, dumps, evaluate, inspect, loads, predict, train
+import tempfile
+from siltspan_extractor import (Record, Span, TrainingRun, TrainingMismatch, dumps, evaluate,
+                                inspect, loads, predict, train)
 from dataclasses import asdict
 from siltspan_extractor import CoreRun, reconcile_borehole
 
@@ -35,9 +38,46 @@ def ledger_demo(model):
                                     total_depth_mm=9000, material_codes=codes))
 
 
+def checkpoint_demo():
+    """模拟配额到期：分段训练、写检查点、新进程恢复，最终与不间断训练等价。"""
+    records = sample_training()
+    baseline = train(records, epochs=8, seed=71)
+    held_out = record('K17', 'Depth 14 m contains wet clay.', ('14 m', 'DEPTH'), ('wet clay', 'MATERIAL'))
+    segments = []
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, 'training-task.ckpt')
+        run = TrainingRun.start(records, epochs=8, seed=71)
+        for batch in (3, 5, 2):
+            run.advance(batch)
+            run.save(path)
+            # 下一个进程只拿到检查点文件与同一组带编号记录
+            run = TrainingRun.resume(records, path, epochs=8, seed=71)
+            segments.append(run.progress().copy())
+        resumed_model = run.finish()
+
+        altered = tuple([record('B01', 'Depth 2.5 m contains blue clay.',
+                                ('2.5 m', 'DEPTH'), ('blue clay', 'MATERIAL')), *records[1:]])
+        try:
+            TrainingRun.resume(altered, path, epochs=8, seed=71)
+            mismatch = '未检测到不匹配'
+        except TrainingMismatch as error:
+            mismatch = str(error)
+
+    return {
+        'confirmed_segments': segments,
+        'processed_order_prefix': segments[-1]['confirmed_order'],
+        'weight_parity': (resumed_model.emissions == baseline.emissions
+                          and resumed_model.edges == baseline.edges),
+        'held_out_prediction_match': predict(resumed_model, held_out.text) == predict(baseline, held_out.text),
+        'mismatch_rejected_before_training': mismatch,
+    }
+
+
 def run(case):
     if case == 'ledger':
         return ledger_demo(train(sample_training()))
+    if case == 'checkpoint':
+        return checkpoint_demo()
     model = train(sample_training())
     item = record('K15', 'Depth 9 m contains red clay.', ('9 m', 'DEPTH'), ('red clay', 'MATERIAL'))
     if case == 'predict':

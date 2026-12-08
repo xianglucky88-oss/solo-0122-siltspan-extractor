@@ -22,6 +22,10 @@
     {
       "workflow_id": "ledger",
       "command": "python3 -m examples.demo ledger"
+    },
+    {
+      "workflow_id": "checkpoint",
+      "command": "python3 -m examples.demo checkpoint"
     }
   ]
 }

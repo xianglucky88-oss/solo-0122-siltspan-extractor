@@ -2,7 +2,8 @@
 
 from .span import Span
 from .records import Record
-from .trainer import train
+from .trainer import TrainingRun, checkpoint_progress, train
+from .checkpoint import ProgressUnavailable, TrainingMismatch
 from .inference import predict
 from .inspection import inspect
 from .model_io import dumps, loads

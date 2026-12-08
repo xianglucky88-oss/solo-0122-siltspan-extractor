@@ -40,6 +40,14 @@
 - 给出完整深度分段及可以回指原文的岩性来源。
 - 同井同记录版本重复或现行范围越界时拒绝，未知材料进入待复核。
 
+### 训练进度保存与跨进程续跑
+
+`python3 -m examples.demo checkpoint`
+
+- 流程为 启动可续跑训练 → 逐条确认并原子写入检查点 → 在新进程凭同一组带编号记录恢复 → 完成后与不间断训练比对权重和留验预测。
+- 成功时已确认样本顺序是不间断对照的前缀，当前权重与平均权重逐键一致，留验记录的类别与原文跨度完全相同。
+- 边界或失败表现为语料顺序、原文、标注、种子或轮次配置不匹配时在继续训练前抛出 TrainingMismatch 并保留可读原进度；仅提供旧推断模型时抛出 ProgressUnavailable 拒绝恢复。
+
 ## 职责与接口
 
 | 模块 | 职责 |
@@ -59,11 +67,12 @@
 | `siltspan_extractor/sequences.py` | 构造标注与向量逐位置对应的训练序列 |
 | `siltspan_extractor/emissions.py` | 求每个位置和标签的稀疏线性发射分值 |
 | `siltspan_extractor/viterbi.py` | 在合法标记转移图上计算确定性的最优完整路径 |
-| `siltspan_extractor/averaging.py` | 惰性累加结构化训练期间的权重总量 |
+| `siltspan_extractor/averaging.py` | 惰性累加结构化训练期间的权重总量，支持快照与恢复 |
+| `siltspan_extractor/checkpoint.py` | 持久化并校验可续跑训练的语料指纹、随机数状态和权重检查点 |
 | `siltspan_extractor/emission_update.py` | 在路径分歧位置更新发射特征的结构感知机权重 |
 | `siltspan_extractor/edge_update.py` | 更新首尾和内部相邻标记的训练计数差 |
 | `siltspan_extractor/model.py` | 封装已训练标签、发射权重和相邻标记权重 |
-| `siltspan_extractor/trainer.py` | 在可复现样本随机顺序上训练平均结构化感知机 |
+| `siltspan_extractor/trainer.py` | 在可复现样本随机顺序上训练平均结构化感知机，支持跨进程保存与续跑 |
 | `siltspan_extractor/decoding_spans.py` | 把 BIO 标记连续段还原为原始字符坐标 |
 | `siltspan_extractor/inference.py` | 将预测标记和值映射为可直接核对的原文抽取 |
 | `siltspan_extractor/weight_format.py` | 转换稀疏权重与带键的可验证数据行 |
@@ -76,4 +85,4 @@
 | `siltspan_extractor/inspection.py` | 为抽取记录提供按词项粒度统计的来源核查 |
 | `siltspan_extractor/core_ledger.py` | 结合现行岩芯记录、地质代码和抽取证据切分实测深度区间 |
 
-用户可通过 `__init__.py` 导出的入口直接组合上述模块。示例数据及调用方式位于 `examples/demo.py`。验证覆盖离线示例的计算结果、边界和拒绝行为。自动化测试套件延后维护。
+用户可通过 `__init__.py` 导出的入口直接组合上述模块。示例数据及调用方式位于 `examples/demo.py`。验证覆盖离线示例的计算结果、边界和拒绝行为。续跑验收脚本 `tests/resume_acceptance.py` 以不间断逐条确认训练为对照，核验轮中、轮间及连续无权重变化记录后的中断恢复、批大小变化、已确认边界回滚、二次中断连续性、配置不匹配拒绝和旧模型恢复拒绝。自动化测试套件延后维护。
