@@ -1,0 +1,231 @@
+{
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "tokenization",
+      "path": "siltspan_extractor/tokenization.py",
+      "responsibility": "切分地质记录词项并保留 Unicode 字符范围"
+    },
+    {
+      "id": "span",
+      "path": "siltspan_extractor/span.py",
+      "responsibility": "验证带类别的半开原文实体跨度"
+    },
+    {
+      "id": "records",
+      "path": "siltspan_extractor/records.py",
+      "responsibility": "绑定钻孔记录身份、正文与独立标注集合"
+    },
+    {
+      "id": "alignment",
+      "path": "siltspan_extractor/alignment.py",
+      "responsibility": "按首尾字符查找标注对应的记录词项位置"
+    },
+    {
+      "id": "bio",
+      "path": "siltspan_extractor/bio.py",
+      "responsibility": "将对齐的单层实体编码为 BIO 序列"
+    },
+    {
+      "id": "label_vocab",
+      "path": "siltspan_extractor/label_vocab.py",
+      "responsibility": "由训练跨度生成支持的标记字典"
+    },
+    {
+      "id": "transitions",
+      "path": "siltspan_extractor/transitions.py",
+      "responsibility": "执行 BIO 初始化和连续实体的合法性约束"
+    },
+    {
+      "id": "orthography",
+      "path": "siltspan_extractor/orthography.py",
+      "responsibility": "提取词形与压缩后的字符类型模式"
+    },
+    {
+      "id": "affixes",
+      "path": "siltspan_extractor/affixes.py",
+      "responsibility": "提取短词在不同长度下的头尾特征"
+    },
+    {
+      "id": "lexicon",
+      "path": "siltspan_extractor/lexicon.py",
+      "responsibility": "提供含地质语义族的词项先验"
+    },
+    {
+      "id": "context",
+      "path": "siltspan_extractor/context.py",
+      "responsibility": "在文档内提取带相对方向的邻词特征"
+    },
+    {
+      "id": "feature_map",
+      "path": "siltspan_extractor/feature_map.py",
+      "responsibility": "组合词形、邻接、形态和术语语义的特征向量"
+    },
+    {
+      "id": "sequences",
+      "path": "siltspan_extractor/sequences.py",
+      "responsibility": "构造标注与向量逐位置对应的训练序列"
+    },
+    {
+      "id": "emissions",
+      "path": "siltspan_extractor/emissions.py",
+      "responsibility": "求每个位置和标签的稀疏线性发射分值"
+    },
+    {
+      "id": "viterbi",
+      "path": "siltspan_extractor/viterbi.py",
+      "responsibility": "在合法标记转移图上计算确定性的最优完整路径"
+    },
+    {
+      "id": "averaging",
+      "path": "siltspan_extractor/averaging.py",
+      "responsibility": "惰性累加结构化训练期间的权重总量"
+    },
+    {
+      "id": "emission_update",
+      "path": "siltspan_extractor/emission_update.py",
+      "responsibility": "在路径分歧位置更新发射特征的结构感知机权重"
+    },
+    {
+      "id": "edge_update",
+      "path": "siltspan_extractor/edge_update.py",
+      "responsibility": "更新首尾和内部相邻标记的训练计数差"
+    },
+    {
+      "id": "model",
+      "path": "siltspan_extractor/model.py",
+      "responsibility": "封装已训练标签、发射权重和相邻标记权重"
+    },
+    {
+      "id": "trainer",
+      "path": "siltspan_extractor/trainer.py",
+      "responsibility": "在可复现样本随机顺序上训练平均结构化感知机"
+    },
+    {
+      "id": "decoding_spans",
+      "path": "siltspan_extractor/decoding_spans.py",
+      "responsibility": "把 BIO 标记连续段还原为原始字符坐标"
+    },
+    {
+      "id": "inference",
+      "path": "siltspan_extractor/inference.py",
+      "responsibility": "将预测标记和值映射为可直接核对的原文抽取"
+    },
+    {
+      "id": "weight_format",
+      "path": "siltspan_extractor/weight_format.py",
+      "responsibility": "转换稀疏权重与带键的可验证数据行"
+    },
+    {
+      "id": "model_io",
+      "path": "siltspan_extractor/model_io.py",
+      "responsibility": "读取和写出具有严格标签图的 JSON 推断参数"
+    },
+    {
+      "id": "overlap",
+      "path": "siltspan_extractor/overlap.py",
+      "responsibility": "测量抽取范围和真实范围的字符交集"
+    },
+    {
+      "id": "diagnostics",
+      "path": "siltspan_extractor/diagnostics.py",
+      "responsibility": "识别错类、边界偏差、漏检和多检"
+    },
+    {
+      "id": "metrics",
+      "path": "siltspan_extractor/metrics.py",
+      "responsibility": "提供精确跨度计数对应的 P、R 和 F1"
+    },
+    {
+      "id": "evaluation",
+      "path": "siltspan_extractor/evaluation.py",
+      "responsibility": "按文档身份在准确实体匹配后汇总质量及具体错误"
+    },
+    {
+      "id": "suffix_groups",
+      "path": "siltspan_extractor/suffix_groups.py",
+      "responsibility": "为诊断记录按词项首尾位置检查标注粒度"
+    },
+    {
+      "id": "inspection",
+      "path": "siltspan_extractor/inspection.py",
+      "responsibility": "为抽取记录提供按词项粒度统计的来源核查"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "predict",
+      "name": "序列训练及预测",
+      "entry": "python3 -m examples.demo predict",
+      "module_ids": [
+        "alignment",
+        "trainer",
+        "viterbi",
+        "decoding_spans",
+        "inspection"
+      ],
+      "steps": [
+        "加载字符标注",
+        "训练 BIO 模型",
+        "解码原文范围",
+        "核查跨度粒度"
+      ],
+      "success": "输出抽取实体的类别、范围和原词内容",
+      "failure": "边界未对齐或标注重叠时引发 ValueError",
+      "verification": "输出抽取实体的类别、范围和原词内容"
+    },
+    {
+      "id": "roundtrip",
+      "name": "模型序列化后复推",
+      "entry": "python3 -m examples.demo roundtrip",
+      "module_ids": [
+        "trainer",
+        "model_io",
+        "weight_format",
+        "inference"
+      ],
+      "steps": [
+        "训练稀疏模型",
+        "编码权重",
+        "载入核验",
+        "复推比较"
+      ],
+      "success": "持久化后复推输出相同跨度",
+      "failure": "加载未知模型版本或非法标签图时引发 ValueError",
+      "verification": "持久化后复推输出相同跨度"
+    },
+    {
+      "id": "report",
+      "name": "跨度级误差评估",
+      "entry": "python3 -m examples.demo report",
+      "module_ids": [
+        "inference",
+        "overlap",
+        "diagnostics",
+        "metrics",
+        "evaluation"
+      ],
+      "steps": [
+        "识别验证记录",
+        "确定准确配对",
+        "解释边界差异",
+        "汇总指标"
+      ],
+      "success": "输出严格跨度精确率、召回率及错误记录",
+      "failure": "重复评估编号引发 ValueError",
+      "verification": "输出严格跨度精确率、召回率及错误记录"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "切分地质记录词项并保留 Unicode 字符范围",
+      "验证带类别的半开原文实体跨度",
+      "绑定钻孔记录身份、正文与独立标注集合",
+      "按首尾字符查找标注对应的记录词项位置",
+      "将对齐的单层实体编码为 BIO 序列",
+      "由训练跨度生成支持的标记字典",
+      "执行 BIO 初始化和连续实体的合法性约束",
+      "提取词形与压缩后的字符类型模式"
+    ]
+  }
+}
