@@ -24,6 +24,14 @@
 - 成功时持久化后复推输出相同跨度。
 - 边界或失败表现为加载未知模型版本或非法标签图时引发 ValueError。
 
+### 分块交付与原子换模
+
+`python3 -m examples.demo stream`
+
+- 流程为 训练新旧模型 → 以整批/逐字节/切断 UTF-8 字符、字符串转义和指数的突发块交付同一 JSON → 增量扫描并核验标签图与全部权重 → 完整通过后原子启用新模型。
+- 成功时所有分块方式的标签、有限权重与同一批岩芯叙述的类别、范围、原文完全一致；字段顺序交换仍可加载。
+- 重复权重、非法转移、额外尾随内容、不完整字符和未闭合文档均拒收，错误类别与首个绝对字节位置不受分块影响；缓冲上限约束临时保留字节，超长单项报超限错误；流未结束或加载失败时旧记录仍由原模型复推。
+
 ### 跨度级误差评估
 
 `python3 -m examples.demo report`
@@ -67,7 +75,9 @@
 | `siltspan_extractor/decoding_spans.py` | 把 BIO 标记连续段还原为原始字符坐标 |
 | `siltspan_extractor/inference.py` | 将预测标记和值映射为可直接核对的原文抽取 |
 | `siltspan_extractor/weight_format.py` | 转换稀疏权重与带键的可验证数据行 |
-| `siltspan_extractor/model_io.py` | 读取和写出具有严格标签图的 JSON 推断参数 |
+| `siltspan_extractor/model_errors.py` | 模型拒收错误：稳定错误类别与首次出错的绝对字节位置 |
+| `siltspan_extractor/model_stream.py` | 逐字节增量解析分块到达的 JSON 模型，限定临时缓冲，校验标签图与权重，并原子启用新模型、保留旧模型兜底 |
+| `siltspan_extractor/model_io.py` | 读取和写出具有严格标签图的 JSON 推断参数；`loads` 与流式加载共用位置感知校验内核 |
 | `siltspan_extractor/overlap.py` | 测量抽取范围和真实范围的字符交集 |
 | `siltspan_extractor/diagnostics.py` | 识别错类、边界偏差、漏检和多检 |
 | `siltspan_extractor/metrics.py` | 提供精确跨度计数对应的 P、R 和 F1 |
