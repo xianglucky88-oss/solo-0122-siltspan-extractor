@@ -20,6 +20,10 @@
       "command": "python3 -m examples.demo report"
     },
     {
+      "workflow_id": "review",
+      "command": "python3 -m examples.demo review"
+    },
+    {
       "workflow_id": "ledger",
       "command": "python3 -m examples.demo ledger"
     }

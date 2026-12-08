@@ -14,7 +14,12 @@
     {
       "id": "records",
       "path": "siltspan_extractor/records.py",
-      "responsibility": "绑定钻孔记录身份、正文与独立标注集合"
+      "responsibility": "绑定钻孔记录身份、正文、独立标注集合与已审核字符范围"
+    },
+    {
+      "id": "review",
+      "path": "siltspan_extractor/review.py",
+      "responsibility": "在字符范围与词项位置之间换算审核掩码，并判定实体相对审核边界的位置"
     },
     {
       "id": "alignment",
@@ -24,7 +29,7 @@
     {
       "id": "bio",
       "path": "siltspan_extractor/bio.py",
-      "responsibility": "将对齐的单层实体编码为 BIO 序列"
+      "responsibility": "将对齐的单层实体编码为 BIO 序列，未审核词项使用占位标记"
     },
     {
       "id": "label_vocab",
@@ -64,7 +69,7 @@
     {
       "id": "sequences",
       "path": "siltspan_extractor/sequences.py",
-      "responsibility": "构造标注与向量逐位置对应的训练序列"
+      "responsibility": "构造标注与向量逐位置对应的训练序列，未审核位置带占位标记"
     },
     {
       "id": "emissions",
@@ -84,12 +89,12 @@
     {
       "id": "emission_update",
       "path": "siltspan_extractor/emission_update.py",
-      "responsibility": "在路径分歧位置更新发射特征的结构感知机权重"
+      "responsibility": "在已审核位置的路径分歧处更新发射特征的结构感知机权重"
     },
     {
       "id": "edge_update",
       "path": "siltspan_extractor/edge_update.py",
-      "responsibility": "更新首尾和内部相邻标记的训练计数差"
+      "responsibility": "更新两端均已审核的首尾和内部相邻标记的训练计数差"
     },
     {
       "id": "model",
@@ -99,7 +104,7 @@
     {
       "id": "trainer",
       "path": "siltspan_extractor/trainer.py",
-      "responsibility": "在可复现样本随机顺序上训练平均结构化感知机"
+      "responsibility": "在可复现样本随机顺序上训练平均结构化感知机，整篇未审核记录不参与训练"
     },
     {
       "id": "decoding_spans",
@@ -139,7 +144,7 @@
     {
       "id": "evaluation",
       "path": "siltspan_extractor/evaluation.py",
-      "responsibility": "按文档身份在准确实体匹配后汇总质量及具体错误"
+      "responsibility": "按文档身份在已审核区严格匹配后汇总质量、具体错误与待复核队列"
     },
     {
       "id": "suffix_groups",
@@ -219,6 +224,29 @@
       "success": "输出严格跨度精确率、召回率及错误记录",
       "failure": "重复评估编号引发 ValueError",
       "verification": "输出严格跨度精确率、召回率及错误记录"
+    },
+    {
+      "id": "review",
+      "name": "部分审核证据对照",
+      "entry": "python3 -m examples.demo review",
+      "module_ids": [
+        "review",
+        "records",
+        "span",
+        "sequences",
+        "bio",
+        "trainer",
+        "inference",
+        "evaluation"
+      ],
+      "steps": [
+        "在同一段岩芯叙述上构造保持未知、审核为空、审核为已知岩性三种记录",
+        "以固定随机种子分别训练并对照抽取差异",
+        "只在已审核区内评估，未审核区预测转入待复核队列"
+      ],
+      "success": "输出三种证据各自的岩性抽取及未审核区不进 P/R 分母的评估结果",
+      "failure": "确认实体越出已审核范围、审核区间重叠或越界时引发 ValueError",
+      "verification": "三种证据抽取不同、整篇未审核记录不改变训练结果、待复核项不计入 P/R 分母"
     },
     {
       "id": "ledger",
