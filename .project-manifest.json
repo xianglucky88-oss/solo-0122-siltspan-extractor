@@ -150,6 +150,11 @@
       "id": "inspection",
       "path": "siltspan_extractor/inspection.py",
       "responsibility": "为抽取记录提供按词项粒度统计的来源核查"
+    },
+    {
+      "id": "core_ledger",
+      "path": "siltspan_extractor/core_ledger.py",
+      "responsibility": "结合现行岩芯记录、地质代码和抽取证据切分实测深度区间"
     }
   ],
   "workflows": [
@@ -214,6 +219,26 @@
       "success": "输出严格跨度精确率、召回率及错误记录",
       "failure": "重复评估编号引发 ValueError",
       "verification": "输出严格跨度精确率、召回率及错误记录"
+    },
+    {
+      "id": "ledger",
+      "name": "钻孔岩芯录入对账",
+      "entry": "python3 -m examples.demo ledger",
+      "module_ids": [
+        "core_ledger",
+        "records",
+        "span",
+        "inference",
+        "tokenization"
+      ],
+      "steps": [
+        "在同井内选择现行记录修订",
+        "依据审核状态选择人工标注或模型抽取",
+        "扫描深度端点并保留缺段、冲突和复核证据"
+      ],
+      "success": "给出完整深度分段及可以回指原文的岩性来源",
+      "failure": "同井同记录版本重复或现行范围越界时拒绝，未知材料进入待复核",
+      "verification": "验证五种区间状态、修订生效和原文字段的一致性"
     }
   ],
   "complexity": {
@@ -225,7 +250,8 @@
       "将对齐的单层实体编码为 BIO 序列",
       "由训练跨度生成支持的标记字典",
       "执行 BIO 初始化和连续实体的合法性约束",
-      "提取词形与压缩后的字符类型模式"
+      "提取词形与压缩后的字符类型模式",
+      "结合现行岩芯记录、地质代码和抽取证据切分实测深度区间"
     ]
   }
 }

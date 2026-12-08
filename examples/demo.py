@@ -1,6 +1,8 @@
 import json
 import sys
 from siltspan_extractor import Record, Span, dumps, evaluate, inspect, loads, predict, train
+from dataclasses import asdict
+from siltspan_extractor import CoreRun, reconcile_borehole
 
 
 def record(key, text, *entities):
@@ -19,7 +21,23 @@ def sample_training():
     )
 
 
+def ledger_demo(model):
+    clay = record('R-31', 'Depth 2 m contains red clay.', ('red clay', 'MATERIAL'))
+    gravel = record('R-32', 'Depth 4 m contains coarse gravel.')
+    retired_note = record('R-32', 'Depth 4 m contains gray silt.', ('gray silt', 'MATERIAL'))
+    unknown = record('R-33', 'Depth 7 m contains braided wash.', ('braided wash', 'MATERIAL'))
+    runs = (CoreRun(clay, 'DH-21', 0, 4000, 1, reviewed=True),
+            CoreRun(retired_note, 'DH-21', 3200, 7000, 1, reviewed=True),
+            CoreRun(gravel, 'DH-21', 3500, 7000, 2),
+            CoreRun(unknown, 'DH-21', 7500, 9000, 1, reviewed=True))
+    codes = {'red clay': 'CL', 'coarse gravel': 'GR', 'gray silt': 'SI'}
+    return asdict(reconcile_borehole(model, runs, borehole='DH-21',
+                                    total_depth_mm=9000, material_codes=codes))
+
+
 def run(case):
+    if case == 'ledger':
+        return ledger_demo(train(sample_training()))
     model = train(sample_training())
     item = record('K15', 'Depth 9 m contains red clay.', ('9 m', 'DEPTH'), ('red clay', 'MATERIAL'))
     if case == 'predict':
