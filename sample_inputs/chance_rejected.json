@@ -1,0 +1,131 @@
+{
+  "records": [
+    {
+      "well": "W1",
+      "record_id": "R1",
+      "text": "Depth 2 m red clay then 9 m gravel end",
+      "fields": [
+        {
+          "start": 0,
+          "end": 5,
+          "kind": "NARR"
+        },
+        {
+          "start": 6,
+          "end": 9,
+          "kind": "DEPTH"
+        },
+        {
+          "start": 10,
+          "end": 18,
+          "kind": "MATERIAL"
+        },
+        {
+          "start": 19,
+          "end": 23,
+          "kind": "NARR"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "kind": "DEPTH"
+        },
+        {
+          "start": 28,
+          "end": 34,
+          "kind": "MATERIAL"
+        },
+        {
+          "start": 35,
+          "end": 38,
+          "kind": "NARR"
+        }
+      ],
+      "gold": [
+        {
+          "start": 6,
+          "end": 9,
+          "kind": "DEPTH"
+        }
+      ],
+      "predicted": [
+        {
+          "start": 6,
+          "end": 9,
+          "kind": "DEPTH"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "kind": "DEPTH"
+        },
+        {
+          "start": 10,
+          "end": 18,
+          "kind": "MATERIAL"
+        },
+        {
+          "start": 8,
+          "end": 13,
+          "kind": "MATERIAL"
+        }
+      ]
+    },
+    {
+      "well": "W5",
+      "record_id": "R5",
+      "text": "Depth 2 m red clay then 9 m gravel end",
+      "fields": [
+        {
+          "start": 0,
+          "end": 5,
+          "kind": "NARR"
+        },
+        {
+          "start": 6,
+          "end": 9,
+          "kind": "DEPTH"
+        },
+        {
+          "start": 10,
+          "end": 18,
+          "kind": "MATERIAL"
+        },
+        {
+          "start": 19,
+          "end": 23,
+          "kind": "NARR"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "kind": "DEPTH"
+        },
+        {
+          "start": 28,
+          "end": 34,
+          "kind": "MATERIAL"
+        },
+        {
+          "start": 35,
+          "end": 38,
+          "kind": "NARR"
+        }
+      ],
+      "gold": [
+        {
+          "start": 8,
+          "end": 18,
+          "kind": "MATERIAL"
+        }
+      ],
+      "predicted": [
+        {
+          "start": 8,
+          "end": 18,
+          "kind": "MATERIAL"
+        }
+      ]
+    }
+  ]
+}
